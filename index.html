@@ -1,0 +1,243 @@
+!DOCTYPE html
+html lang=ru
+head
+    meta charset=UTF-8
+    meta name=viewport content=width=device-width, initial-scale=1.0
+    titleКакое ты животное — Психологический опросtitle
+    style
+        body { font-family 'Segoe UI', Arial, sans-serif; background linear-gradient(to bottom, #a8e6cf, #dcedc1); margin 0; padding 20px; min-height 100vh; }
+        .container { max-width 600px; margin 40px auto; background white; padding 30px; border-radius 20px; box-shadow 0 10px 30px rgba(0,0,0,0.2); }
+        h1 { text-align center; color #333; margin-bottom 10px; }
+        h2 { text-align center; color #555; }
+        input, button { width 100%; padding 14px; margin 10px 0; border-radius 12px; border 1px solid #ccc; box-sizing border-box; font-size 16px; }
+        button { background #4CAF50; color white; font-weight bold; border none; cursor pointer; transition 0.3s; }
+        buttonhover { background #45a049; transform scale(1.03); }
+        .section { display none; }
+        .active { display block; }
+        table { width 100%; border-collapse collapse; margin-top 20px; font-size 14px; }
+        th, td { border 1px solid #ddd; padding 10px; text-align center; }
+        th { background #f0f0f0; }
+        .animal-big { font-size 80px; margin 20px 0; }
+        .back-btn { background #888; margin-top 20px; }
+    style
+head
+body
+    div class=container
+        h1🦁 🐬 🐘 Какое ты животноеh1
+
+        !-- Авторизация --
+        div id=auth class=section active
+            h2Вход или регистрацияh2
+            input type=tel id=phone placeholder=Телефон (+79991234567) required
+            input type=password id=password placeholder=Придумай пароль required
+            button onclick=tryLogin()Войтиbutton
+            button onclick=register()Зарегистрироватьсяbutton
+        div
+
+        !-- Опрос --
+        div id=quiz class=section
+            h2Пройди тест!h2
+            pstrong1. Какой цвет тебе ближеstrongp
+            labelinput type=radio name=q1 value=1 🔥 Красный — страсть и энергияlabelbrbr
+            labelinput type=radio name=q1 value=2 🌊 Синий — спокойствие и глубинаlabelbrbr
+            labelinput type=radio name=q1 value=3 🌿 Зелёный — природа и гармонияlabelbrbr
+
+            pstrong2. Где тебе комфортнееstrongp
+            labelinput type=radio name=q2 value=1 В центре внимания, с людьмиlabelbrbr
+            labelinput type=radio name=q2 value=2 В тишине, наедине с собойlabelbrbr
+            labelinput type=radio name=q2 value=3 На свежем воздухе, в лесупаркеlabelbrbr
+
+            pstrong3. Любимая едаstrongp
+            labelinput type=radio name=q3 value=1 Мясо, острое, сытноеlabelbrbr
+            labelinput type=radio name=q3 value=2 Рыба, морепродуктыlabelbrbr
+            labelinput type=radio name=q3 value=3 Фрукты, овощи, лёгкая едаlabelbrbr
+
+            button onclick=submitQuiz()Узнать результат!button
+        div
+
+        !-- Профиль --
+        div id=profile class=section
+            h2Твой результат 🏆h2
+            div class=animal-big id=animalEmojidiv
+            h3Ты — span id=animalNamespan!h3
+            pstrongТелефонstrong span id=userPhonespanp
+            pstrongПарольstrong span id=userPasswordspan (запомни или скопируй)p
+            pНикнейм input id=nickname placeholder=Введи свой никp
+            button onclick=saveNickname()Сохранить никbuttonbrbr
+            button onclick=logout()Выйти из аккаунтаbuttonbrbr
+            button onclick=showAdmin()🔑 Админ-панель (только ты)button
+        div
+
+        !-- Админка --
+        div id=admin class=section
+            h2🔒 Админ-панельh2
+            input type=password id=adminPass placeholder=Введи пароль админа
+            button onclick=enterAdmin()Войти в админкуbutton
+
+            div id=adminContent style=displaynone;
+                h3Все пользователи (включая пароли)h3
+                table id=usersTable
+                    theadtrthТелефонththПарольththНикнеймththЖивотноеththДатаthtrthead
+                    tbodytbody
+                table
+                button class=back-btn onclick=backToProfile()← Назад в профильbutton
+            div
+        div
+    div
+
+    script
+         ТВОЙ РЕАЛЬНЫЙ API ИЗ SHEETY
+        const API_URL = httpsapi.sheety.co004964e0d3adddc73222688fc654dc65опросник — база пользователейsheet1;
+
+        const ADMIN_PASSWORD = admin2026;  ← ПОМЕНЯЙ НА СВОЙ СЕКРЕТНЫЙ ПАРОЛЬ!
+
+        let currentUser = null;
+
+        async function loadUsers() {
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                return data.sheet1  [];
+            } catch (e) {
+                alert(Ошибка загрузки данных. Проверь интернет.);
+                return [];
+            }
+        }
+
+        async function addUser(user) {
+            await fetch(API_URL, {
+                method 'POST',
+                headers { 'Content-Type' 'applicationjson' },
+                body JSON.stringify({ sheet1 user })
+            });
+        }
+
+        async function updateUser(id, updates) {
+            await fetch(`${API_URL}${id}`, {
+                method 'PUT',
+                headers { 'Content-Type' 'applicationjson' },
+                body JSON.stringify({ sheet1 updates })
+            });
+        }
+
+        async function tryLogin() {
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            if (!phone  !password) return alert(Заполни телефон и пароль);
+
+            const users = await loadUsers();
+            const user = users.find(u = u.phone === phone && u.password === password);
+
+            if (user) {
+                currentUser = user;
+                if (!user.animal) {
+                    showSection('quiz');
+                } else {
+                    showProfile();
+                }
+            } else {
+                alert(Неверный телефон или пароль);
+            }
+        }
+
+        async function register() {
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            if (!phone  !password) return alert(Заполни все поля);
+
+            const users = await loadUsers();
+            if (users.find(u = u.phone === phone)) return alert(Этот телефон уже зарегистрирован);
+
+            const newUser = {
+                phone phone,
+                password password,
+                nickname ,
+                animal ,
+                date new Date().toLocaleDateString('ru-RU')
+            };
+            await addUser(newUser);
+            alert(Регистрация успешна! Теперь войди.);
+        }
+
+        async function submitQuiz() {
+            const q1 = document.querySelector('input[name=q1]checked');
+            const q2 = document.querySelector('input[name=q2]checked');
+            const q3 = document.querySelector('input[name=q3]checked');
+            if (!q1  !q2  !q3) return alert(Ответь на все вопросы!);
+
+            const score = parseInt(q1.value) + parseInt(q2.value) + parseInt(q3.value);
+
+            let animal, emoji;
+            if (score = 5) { animal = Лев 🦁; emoji = 🦁; }
+            else if (score = 7) { animal = Дельфин 🐬; emoji = 🐬; }
+            else { animal = Слон 🐘; emoji = 🐘; }
+
+            const updates = { ...currentUser, animal animal, date new Date().toLocaleString('ru-RU') };
+            await updateUser(currentUser.id, updates);
+            currentUser.animal = animal;
+
+            showProfile();
+        }
+
+        function showProfile() {
+            const emoji = currentUser.animal  currentUser.animal.split(' ')[1]  '';
+            document.getElementById('animalEmoji').textContent = emoji;
+            document.getElementById('animalName').textContent = currentUser.animal  ещё не прошёл тест;
+            document.getElementById('userPhone').textContent = currentUser.phone;
+            document.getElementById('userPassword').textContent = currentUser.password;
+            document.getElementById('nickname').value = currentUser.nickname  '';
+            showSection('profile');
+        }
+
+        async function saveNickname() {
+            const nickname = document.getElementById('nickname').value.trim();
+            const updates = { ...currentUser, nickname nickname };
+            await updateUser(currentUser.id, updates);
+            currentUser.nickname = nickname;
+            alert(Никнейм сохранён!);
+        }
+
+        function showAdmin() {
+            showSection('admin');
+        }
+
+        async function enterAdmin() {
+            if (document.getElementById('adminPass').value === ADMIN_PASSWORD) {
+                document.getElementById('adminContent').style.display = 'block';
+                const users = await loadUsers();
+                const tbody = document.querySelector('#usersTable tbody');
+                tbody.innerHTML = '';
+                users.forEach(u = {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        td${u.phone  ''}td
+                        tdstrong${u.password  ''}strongtd
+                        td${u.nickname  '—'}td
+                        td${u.animal  'Не прошёл'}td
+                        td${u.date  ''}td
+                    `;
+                    tbody.appendChild(row);
+                });
+            } else {
+                alert(Неправильный пароль админа);
+            }
+        }
+
+        function backToProfile() {
+            showSection('profile');
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('phone').value = '';
+            document.getElementById('password').value = '';
+            showSection('auth');
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(s = s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+    script
+body
+html
